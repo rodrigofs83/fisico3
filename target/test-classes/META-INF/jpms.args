@@ -1,0 +1,6 @@
+--add-modules
+javafx.controls,javafx.fxml,javafx.graphics,javafx.base
+--patch-module
+Fisico3=_
+--add-reads
+Fisico3=ALL-UNNAMED

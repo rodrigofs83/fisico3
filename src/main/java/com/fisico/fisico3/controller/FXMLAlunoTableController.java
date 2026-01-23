@@ -1,10 +1,9 @@
-
-
 /*
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
 package com.fisico.fisico3.controller;
+
 import com.fisico.fisico3.AlunoForm;
 import com.fisico.fisico3.AlunoTable;
 import com.fisico.fisico3.erro.Alerta;
@@ -41,13 +40,15 @@ import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 import com.fisico.fisico3.Academia;
 import com.fisico.fisico3.VisualizarAluno;
+import com.fisico.fisico3.dao.AlunoDAO;
+import javafx.scene.control.TextField;
 
 /**
  *
  *
  * @author POSITIVO
  */
-public class FXMLAlunoTableController  extends Observable implements Initializable, Observer {
+public class FXMLAlunoTableController extends Observable implements Initializable, Observer {
 
     ApagaMsgError apagaMsg = new ApagaMsgError();
     @FXML
@@ -59,8 +60,12 @@ public class FXMLAlunoTableController  extends Observable implements Initializab
     @FXML
     private Label msgError;
     @FXML
+    private TextField textFieldPesq;
+    @FXML
+    private Button btnPesq;
+    @FXML
     private Button btnMatricular;
-    
+
     @FXML
     private Button btn_visualizarAluno1;
     @FXML
@@ -73,7 +78,7 @@ public class FXMLAlunoTableController  extends Observable implements Initializab
     private Button btn_excluirAluno;
     @FXML
     private Button btn_home;
-    
+
     private static FXMLAlunoTableController instance;
 
     public static FXMLAlunoTableController getInstance() {
@@ -114,9 +119,10 @@ public class FXMLAlunoTableController  extends Observable implements Initializab
         }
 
     }
+
     @FXML
     void home(ActionEvent event) {
-           
+
     }
 
     public Aluno selectAluno(Aluno aluno) {
@@ -136,7 +142,7 @@ public class FXMLAlunoTableController  extends Observable implements Initializab
         if (alunoSelecionado == null) {
             //  Se for nulo, exibe uma mensagem de erro
             System.out.println("erro ao remover aluno ");
-            
+
         } else {
             try {
                 alunoSelecionado.save();
@@ -181,7 +187,7 @@ public class FXMLAlunoTableController  extends Observable implements Initializab
         tvAluno.getItems().clear();
 
         try {
-            
+
             List<Aluno> alunos = Aluno.getAll();
             System.out.println(alunos);
             alunosList.addAll(alunos);
@@ -223,7 +229,7 @@ public class FXMLAlunoTableController  extends Observable implements Initializab
             curretStage.setTitle("matricular");
             curretStage.showAndWait();
             curretStage = null;
-            
+
         } catch (IOException ex) {
             Logger.getLogger(FXMLMatriculaController.class.getName()).log(Level.SEVERE, null, ex);
 
@@ -231,7 +237,22 @@ public class FXMLAlunoTableController  extends Observable implements Initializab
 
     }
 
- 
+    private void abrirVisualizAluno(Aluno aluno) {
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/view/FXMLVisualizarAluno.fxml"));
+            Parent root = loader.load();
+            FXMLVisualizarAlunoController controller = loader.getController();
+            controller.preencherLabelAluno(aluno);
+            curretStage = new Stage();
+            curretStage.setScene(new Scene(root));
+            curretStage.setTitle("DaDos Aluno");
+            curretStage.showAndWait();
+            curretStage = null;
+        } catch (IOException ex) {
+            Logger.getLogger(FXMLAlunoTableController.class.getName()).log(Level.SEVERE, null, ex);
+        }
+
+    }
 
     @Override
     public void update(Observable o, Object arg) {
@@ -243,8 +264,6 @@ public class FXMLAlunoTableController  extends Observable implements Initializab
         }
     }
 
-  
-
     @Override
     public void initialize(URL url, ResourceBundle rb) {
         // TODO
@@ -254,7 +273,7 @@ public class FXMLAlunoTableController  extends Observable implements Initializab
         tvAluno.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
 
         columnId.setCellValueFactory(new PropertyValueFactory<>("id"));
-      
+
         columnNome.setCellValueFactory(new PropertyValueFactory<>("nome"));
 
         columnDataNasc.setCellValueFactory(new PropertyValueFactory<>("dataNasc"));
@@ -286,14 +305,14 @@ public class FXMLAlunoTableController  extends Observable implements Initializab
                     if (empty || item == null) {
                         setText(null);
                     } else {
-      
+
                         setText(FXMLAlunoFormController.formatarTelefone(item));
                     }
                 }
             };
             return cell;
         });
-        
+
         try {
             List<Aluno> alunos = Aluno.getAll();
             System.out.println(alunos);
@@ -376,11 +395,11 @@ public class FXMLAlunoTableController  extends Observable implements Initializab
         });
         btn_cadastra.setOnMouseClicked((MouseEvent e) -> {
             if (AlunoForm.isStageOpen()) {
-              
+
                 if (AlunoForm.getStage().getTitle().equals("cadastrar")) {
                     AlunoForm.getStage().toFront();
                 } else {
-                   AlunoForm.getStage().toFront();
+                    AlunoForm.getStage().toFront();
                     AlunoForm.getStage().close();
                 }
             } else {
@@ -394,7 +413,7 @@ public class FXMLAlunoTableController  extends Observable implements Initializab
                     if (formController != null) {
                         formController.addObserver(this);
                         formController.addObserver(FXMLAcademiaController.getInstance());
-                        
+
                     } else {
                         System.err.println("Instância de FXMLAlunoFormController é nula.");
                     }
@@ -404,36 +423,47 @@ public class FXMLAlunoTableController  extends Observable implements Initializab
             }
         });
         btn_home.setOnMouseClicked((MouseEvent e) -> {
-           if(Academia.getStage().isShowing()){
-               this.telaClose();
-               Academia.getStage().toFront();
-           }else{
-               Academia academia = new Academia();
-               try {
-                   academia.start(new Stage());
-               } catch (Exception ex) {
-                   Logger.getLogger(FXMLAlunoTableController.class.getName()).log(Level.SEVERE, null, ex);
-               }
-           }
+            if (Academia.getStage().isShowing()) {
+                this.telaClose();
+                Academia.getStage().toFront();
+            } else {
+                Academia academia = new Academia();
+                try {
+                    academia.start(new Stage());
+                } catch (Exception ex) {
+                    Logger.getLogger(FXMLAlunoTableController.class.getName()).log(Level.SEVERE, null, ex);
+                }
+            }
         });
         btn_visualizarAluno1.setOnMouseClicked((MouseEvent e) -> {
-    // 1. Verifica se o stage já foi criado e se está aberto
-    if (VisualizarAluno.getStage() != null && VisualizarAluno.getStage().isShowing()) {
-        VisualizarAluno.getStage().toFront(); // Apenas traz para frente
-    } else {
-        try {
-            // 2. Se for nulo ou estiver fechado, cria um novo
-            // Importante: criar a instância se ela não existir
-            if (VisualizarAluno.getStage()== null) {
-              VisualizarAluno  visualizarAluno = new VisualizarAluno();
-            
-             visualizarAluno.start(new Stage());
+            Aluno alunoSelecionado = tvAluno.getSelectionModel().getSelectedItem();
+            if (alunoSelecionado != null) {
+                if (curretStage != null) {
+                    if (curretStage.getTitle().equals("Vizualizar")) {
+                        curretStage.toFront();
+                    } else {
+                        String title = "Janela";
+                        String headerText = "janela " + curretStage.getTitle() + " esta abreta ";
+                        String contentText = "Para continua aperte ok para fechala  ";
+                        if (Alerta.confirmationAlert(title, headerText, contentText)) {
+                            curretStage.toFront();
+                            curretStage.close();
+                        }
+                    }
+                } else {
+                    System.out.println("a janela esta null ou fechada ");
+                    try {
+                        this.abrirVisualizAluno(alunoSelecionado);
+
+                    } catch (Exception ex) {
+                        Logger.getLogger(FXMLAlunoTableController.class.getName()).log(Level.SEVERE, null, ex);
+                    }
+                }
+            } else {
+                msgError.setText("selecione um aluno na tabela para visualizar");
+                apagaMsg.apagaMsg(msgError);
             }
-        } catch (Exception ex) {
-            Logger.getLogger(FXMLAlunoTableController.class.getName()).log(Level.SEVERE, null, ex);
-        }
-         }
-       });
+        });
         btnRefresh.setOnMouseClicked((MouseEvent e) -> {
             this.atualizarTable();
         });
@@ -470,8 +500,24 @@ public class FXMLAlunoTableController  extends Observable implements Initializab
                 Alerta.confirmationAlert(title, headerText, contentText);
 
             }
-               
+
         });
+
+        textFieldPesq.textProperty().addListener((observable, oldValue, newValue) -> {
+            new Thread(() -> {
+                try {
+                    List<Aluno> resultados = AlunoDAO.getByAlunoNome(newValue);
+                    // Atualize a lista na thread da UI
+                    Platform.runLater(() -> {
+                        tvAluno.setItems(FXCollections.observableArrayList(resultados));
+                    });
+                } catch (SQLException e) {
+                    // Trate a exceção
+                    e.printStackTrace();
+                }
+            }).start();
+        });
+
     }
 
 }
