@@ -50,6 +50,7 @@ import javafx.util.Callback;
 import com.fisico.fisico3.Academia;
 import com.fisico.fisico3.erro.ApagaMsgError;
 import com.fisico.fisico3.util.DateSystem;
+import com.fisico.fisico3.util.Tela;
 import javafx.scene.paint.Color;
 
 /**
@@ -60,7 +61,7 @@ import javafx.scene.paint.Color;
 public class FXMLMatriculaTableController extends Observable implements Initializable, Observer {
 
     ApagaMsgError apagaErro = new ApagaMsgError();
-    
+
     @FXML
     private Button btnReceber;
     @FXML
@@ -126,27 +127,20 @@ public class FXMLMatriculaTableController extends Observable implements Initiali
     }
 
     public void telaClose() {
-        if (MatriculaTable.getStage() != null) {
-            MatriculaTable.getStage().close();
-        }
+        Academia.fecharJanelaPorTitulo(Tela.EDITA_MATRICULAR);
+        Academia.fecharJanelaPorTitulo(Tela.PAGAMENTO);
+        Academia.trocarTela(Tela.HOME);
+       
 
     }
 
     private void abrirFormularioEdicaoMatricula(Matricula matricula, boolean edicao) throws IOException {
-        try {
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/view/FXMLMatricula.fxml"));
-            Parent root = loader.load();
-            FXMLMatriculaController controller = loader.getController();
-            controller.preencherCamposMatricula(matricula);
-            curretStage = new Stage();
-            curretStage.setScene(new Scene(root));
-            curretStage.setTitle("editar");
-            curretStage.showAndWait();
-            curretStage = null;
-        } catch (IOException ex) {
-            Logger.getLogger(FXMLMatriculaTableController.class.getName()).log(Level.SEVERE, null, ex);
+        if (edicao == true) {
+            FXMLMatriculaController matriculaController = Academia.abrirJanela(Tela.EDITA_MATRICULAR);
+            if (matriculaController != null) {
+                matriculaController.preencherCamposMatricula(matricula);
+            }
         }
-
     }
 
     public Matricula selectMatricula(Matricula matricula) {
@@ -161,23 +155,13 @@ public class FXMLMatriculaTableController extends Observable implements Initiali
 
     private void abrirFormularioPagamento(Matricula matricula) {
 
-        try {
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/view/FXMLPagamentoForm.fxml"));
-            Parent root = loader.load();
-            FXMLPagamentoFormController controller = loader.getController();
-            registerObserver(controller);
-            controller.addObserver(FXMLAcademiaController.getInstance());
-            controller.preencherLabelPagamento(matricula);
-            curretStage = new Stage();
-            curretStage.setScene(new Scene(root));
-            curretStage.setTitle("pagamento");
-            curretStage.showAndWait();
-            curretStage = null;
-        } catch (IOException ex) {
-            Logger.getLogger(FXMLPagamentoFormController.class.getName()).log(Level.SEVERE, null, ex);
+        FXMLPagamentoFormController pagamentoFormController = Academia.abrirJanela(Tela.PAGAMENTO);
+        if (pagamentoFormController != null) {
+            pagamentoFormController.preencherLabelPagamento(matricula);
+            registerObserver(pagamentoFormController);
+            pagamentoFormController.addObserver(FXMLAcademiaController.getInstance());
 
         }
-
     }
 
     @FXML
@@ -318,136 +302,101 @@ public class FXMLMatriculaTableController extends Observable implements Initiali
 
         btn_excluirMatricula.setOnMouseClicked(
                 (MouseEvent e) -> {
-                    if (curretStage != null && curretStage.isShowing()) {
-                        String title = "telas ";
-                        String headerText = "telas abretas  ";
-                        String contentText = "Tela" + curretStage.getTitle() + "esta abreta sera fechada.";
-                        if (Alerta.confirmationAlert(title, headerText, contentText)) {
-                            curretStage.close(); // Traz a janela para frente
+                    Academia.fecharJanelaPorTitulo(Tela.PAGAMENTO);
+                    Academia.fecharJanelaPorTitulo(Tela.EDITA_MATRICULAR);
+                    Matricula matriculaSelecionada = tvMatricula.getSelectionModel().getSelectedItem();
+                    if (matriculaSelecionada != null) {
+                        try {
+                            String title = "Confirmação de Exclusão";
+                            String headerText = "Deseja realmente excluir o Matricula " + matriculaSelecionada.getAluno().getNome() + "?";
+                            String contentText = "Esta ação é irreversível.";
+                            if (Alerta.confirmationAlert(title, headerText, contentText)) {
+                                // Atualiza a tabela
+                                if (this.removerAction(matriculaSelecionada)) {
+                                    Aluno aluno = matriculaSelecionada.getAluno();
+                                    aluno.setStatus(false);
+                                    try {
+                                        aluno.save();
+                                        matriculaList.remove(matriculaSelecionada);
+                                        System.out.println("erro ao cadastra modalidade ");
 
-                        }
-                    } else {
-                        Matricula matriculaSelecionada = tvMatricula.getSelectionModel().getSelectedItem();
-                        if (matriculaSelecionada != null) {
-                            try {
-                                String title = "Confirmação de Exclusão";
-                                String headerText = "Deseja realmente excluir o Matricula " + matriculaSelecionada.getAluno().getNome() + "?";
-                                String contentText = "Esta ação é irreversível.";
-                                if (Alerta.confirmationAlert(title, headerText, contentText)) {
-                                    // Atualiza a tabela
-                                    if (this.removerAction(matriculaSelecionada)) {
-                                        Aluno aluno = matriculaSelecionada.getAluno();
-                                        aluno.setStatus(false);
-                                        try {
-                                            aluno.save();
-                                            matriculaList.remove(matriculaSelecionada);
-                                            System.out.println("erro ao cadastra modalidade ");
+                                    } catch (SQLException ex) {
 
-                                        } catch (SQLException ex) {
-
-                                            tvMatricula.refresh();
-                                            Logger.getLogger(FXMLMatriculaTableController.class.getName()).log(Level.SEVERE, null, ex);
-                                        }
+                                        tvMatricula.refresh();
+                                        Logger.getLogger(FXMLMatriculaTableController.class.getName()).log(Level.SEVERE, null, ex);
                                     }
                                 }
-                            } catch (SQLException ex) {
-                                Logger.getLogger(FXMLMatriculaTableController.class.getName()).log(Level.SEVERE, null, ex);
                             }
-                        } else {
-
-                            labelMatriculaError.setText("selecione uma matricula");
-                            apagaErro.apagaMsg(labelMatriculaError);
-
+                        } catch (SQLException ex) {
+                            Logger.getLogger(FXMLMatriculaTableController.class.getName()).log(Level.SEVERE, null, ex);
                         }
+                    } else {
+
+                        labelMatriculaError.setText("selecione uma matricula");
+                        apagaErro.apagaMsg(labelMatriculaError);
+
                     }
+
                 });
 
         btn_editarMatricula.setOnMouseClicked(
                 (MouseEvent e) -> {
+                    Academia.fecharJanelaPorTitulo(Tela.PAGAMENTO);
+
                     Matricula matriculaSelecionada = tvMatricula.getSelectionModel().getSelectedItem();
-                    if (matriculaSelecionada == null) {
-                        labelMatriculaError.setText("selecione uma matricula");
-                        apagaErro.apagaMsg(labelMatriculaError);
-                    } else {
+                    if (matriculaSelecionada != null) {
                         try {
-                            if (curretStage != null && curretStage.isShowing()) {
-                                if (curretStage.getTitle().equals("editar")) {
-                                    curretStage.toFront();
-                                } else {
-                                    String title = "Janela";
-                                    String headerText = "janela " + curretStage.getTitle() + " esta abreta ";
-                                    String contentText = "Para continua aperte ok para fechala  ";
-                                    if (Alerta.confirmationAlert(title, headerText, contentText)) {
-                                        curretStage.toFront();
-                                        curretStage.close();
-                                    }
-                                }
-                            } else {
-                                this.abrirFormularioEdicaoMatricula(matriculaSelecionada, true);
-                                this.atualizarTable();
-                            }
+                            this.abrirFormularioEdicaoMatricula(matriculaSelecionada, true);
+                            this.atualizarTable();
                         } catch (IOException ex) {
                             Logger.getLogger(FXMLMatriculaTableController.class.getName()).log(Level.SEVERE, null, ex);
                         }
+                    } else {
+                        labelMatriculaError.setText("selecione uma matricula");
+                        apagaErro.apagaMsg(labelMatriculaError);
                     }
+
                 }
         );
         btnReceber.setOnMouseClicked(
                 (MouseEvent e) -> {
+                    Academia.fecharJanelaPorTitulo(Tela.EDITA_MATRICULAR);
                     Matricula matriculaSelecionada = tvMatricula.getSelectionModel().getSelectedItem();
                     if (matriculaSelecionada == null) {
                         labelMatriculaError.setText("selecione uma matricula");
                         apagaErro.apagaMsg(labelMatriculaError);
+
                     } else {
 
-                        if (curretStage != null && curretStage.isShowing()) {
-                            if (curretStage.getTitle().equals("pagamento")) {
-                                curretStage.toFront();
-                            } else {
-                                String title = "Janela";
-                                String headerText = "janela " + curretStage.getTitle() + " esta abreta ";
-                                String contentText = "Para continua aperte ok para fechala  ";
-                                if (Alerta.confirmationAlert(title, headerText, contentText)) {
-                                    curretStage.toFront();
-                                    curretStage.close();
-                                }
-                            }
-                        } else {
-                            this.abrirFormularioPagamento(matriculaSelecionada);
-                        }
-
+                        this.abrirFormularioPagamento(matriculaSelecionada);
                     }
+
+                });
+
+        btn_home.setOnMouseClicked(
+                (MouseEvent e) -> {
+                    Academia.fecharJanelaPorTitulo(Tela.EDITA_MATRICULAR);
+                    Academia.fecharJanelaPorTitulo(Tela.PAGAMENTO);
+                    Academia.trocarTela(Tela.HOME);
+
                 }
         );
 
-        btn_home.setOnMouseClicked((MouseEvent e) -> {
-            if (Academia.getStage().isShowing()) {
-                this.telaClose();
-                Academia.getStage().toFront();
-            } else {
-                Academia academia = new Academia();
-                try {
-                    academia.start(new Stage());
-                } catch (Exception ex) {
-                    Logger.getLogger(FXMLAlunoTableController.class.getName()).log(Level.SEVERE, null, ex);
-                }
-            }
-        });
-
-        textFieldPesq.textProperty().addListener((observable, oldValue, newValue) -> {
-            new Thread(() -> {
-                try {
-                    List<Matricula> resultados = MatriculaDAO.getMatriculasByAlunoNome(newValue);
-                    // Atualize a lista na thread da UI
-                    Platform.runLater(() -> {
-                        tvMatricula.setItems(FXCollections.observableArrayList(resultados));
-                    });
-                } catch (SQLException e) {
-                    // Trate a exceção
-                    e.printStackTrace();
-                }
-            }).start();
-        });
+        textFieldPesq.textProperty()
+                .addListener((observable, oldValue, newValue) -> {
+                    new Thread(() -> {
+                        try {
+                            List<Matricula> resultados = MatriculaDAO.getMatriculasByAlunoNome(newValue);
+                            // Atualize a lista na thread da UI
+                            Platform.runLater(() -> {
+                                tvMatricula.setItems(FXCollections.observableArrayList(resultados));
+                            });
+                        } catch (SQLException e) {
+                            // Trate a exceção
+                            e.printStackTrace();
+                        }
+                    }).start();
+                });
 
     }
 

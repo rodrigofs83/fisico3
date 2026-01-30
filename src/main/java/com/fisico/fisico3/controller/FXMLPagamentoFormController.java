@@ -4,6 +4,7 @@
  */
 package com.fisico.fisico3.controller;
 
+import com.fisico.fisico3.Academia;
 import java.net.URL;
 import java.sql.Date;
 import java.sql.SQLException;
@@ -31,6 +32,7 @@ import com.fisico.fisico3.model.Aluno;
 import com.fisico.fisico3.model.Matricula;
 import com.fisico.fisico3.model.Pagamento;
 import com.fisico.fisico3.util.DateSystem;
+import com.fisico.fisico3.util.Tela;
 import java.io.ByteArrayInputStream;
 import java.io.InputStream;
 import javafx.scene.image.Image;
@@ -250,24 +252,15 @@ public class FXMLPagamentoFormController extends Observable implements Initializ
                     System.out.println("salva pagamento sucesso ");
                     setChanged();
                     notifyObservers(true);
-                    Stage stage = (Stage) btnSalvar.getScene().getWindow(); // Obtém o Stage atual
-                    stage.close();
-                    if (PagamentoTable.getStage() == null || !PagamentoTable.getStage().isShowing()) {
-                        PagamentoTable a = new PagamentoTable();
-                        a.start(new Stage());
-                    } else {
-                        PagamentoTable.getStage().toFront();
-                    }
-
+                    Academia.fecharJanelaPorTitulo(Tela.PAGAMENTO);
+                    Academia.trocarTela(Tela.PAGAMENTOS);
+                    
                 } else {
                     System.out.println("erro ao salva pagamento ");
                 }
             } catch (SQLException ex) {
                 Logger.getLogger(FXMLPagamentoFormController.class.getName()).log(Level.SEVERE, null, ex);
-            } catch (Exception ex) {
-                Logger.getLogger(FXMLPagamentoFormController.class.getName()).log(Level.SEVERE, null, ex);
             }
-
         });
            btnCancelar.setOnMouseClicked((MouseEvent e) -> {
             Stage stage = (Stage) btnCancelar.getScene().getWindow(); // Obtém o Stage atual

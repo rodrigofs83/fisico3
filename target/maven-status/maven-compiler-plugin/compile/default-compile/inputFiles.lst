@@ -16,6 +16,7 @@ C:\Users\POSITIVO\Documents\Brasil\fisico3\src\main\java\com\fisico\fisico3\mode
 C:\Users\POSITIVO\Documents\Brasil\fisico3\src\main\java\com\fisico\fisico3\controller\FXMLAlunoFormController.java
 C:\Users\POSITIVO\Documents\Brasil\fisico3\src\main\java\com\fisico\fisico3\MatriculaForm.java
 C:\Users\POSITIVO\Documents\Brasil\fisico3\src\main\java\com\fisico\fisico3\VisualizarAluno.java
+C:\Users\POSITIVO\Documents\Brasil\fisico3\src\main\java\com\fisico\fisico3\util\Tela.java
 C:\Users\POSITIVO\Documents\Brasil\fisico3\src\main\java\com\fisico\fisico3\interfaces\GenericRepository.java
 C:\Users\POSITIVO\Documents\Brasil\fisico3\src\main\java\module-info.java
 C:\Users\POSITIVO\Documents\Brasil\fisico3\src\main\java\com\fisico\fisico3\Academia.java
@@ -28,10 +29,13 @@ C:\Users\POSITIVO\Documents\Brasil\fisico3\src\main\java\com\fisico\fisico3\mode
 C:\Users\POSITIVO\Documents\Brasil\fisico3\src\main\java\com\fisico\fisico3\controller\FXMLAlunoTableController.java
 C:\Users\POSITIVO\Documents\Brasil\fisico3\src\main\java\com\fisico\fisico3\App.java
 C:\Users\POSITIVO\Documents\Brasil\fisico3\src\main\java\com\fisico\fisico3\util\Formata.java
+C:\Users\POSITIVO\Documents\Brasil\fisico3\src\main\java\com\fisico\fisico3\controller\FXMLUserController.java
 C:\Users\POSITIVO\Documents\Brasil\fisico3\src\main\java\com\fisico\fisico3\TelaLogin.java
 C:\Users\POSITIVO\Documents\Brasil\fisico3\src\main\java\com\fisico\fisico3\dao\ModalidadeDAO.java
+C:\Users\POSITIVO\Documents\Brasil\fisico3\src\main\java\com\fisico\fisico3\model\User.java
 C:\Users\POSITIVO\Documents\Brasil\fisico3\src\main\java\com\fisico\fisico3\PagamentoTable.java
 C:\Users\POSITIVO\Documents\Brasil\fisico3\src\main\java\com\fisico\fisico3\model\VerificaLogin.java
+C:\Users\POSITIVO\Documents\Brasil\fisico3\src\main\java\com\fisico\fisico3\dao\UserDao.java
 C:\Users\POSITIVO\Documents\Brasil\fisico3\src\main\java\com\fisico\fisico3\erro\Alerta.java
 C:\Users\POSITIVO\Documents\Brasil\fisico3\src\main\java\com\fisico\fisico3\controller\FXMLTelaLoginController.java
 C:\Users\POSITIVO\Documents\Brasil\fisico3\src\main\java\com\fisico\fisico3\controller\FXMLPagamentoTableController.java

@@ -23,6 +23,7 @@ public class Create {
 
         try {
           // Carregar o driver JDBC do SQLite
+  
         String tb_Aluno ="CREATE TABLE IF NOT EXISTS tb_Aluno("+
                 "ID INTEGER PRIMARY KEY  AUTOINCREMENT,"+
                 "NOME VARCHAR,"+

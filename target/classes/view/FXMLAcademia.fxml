@@ -42,7 +42,7 @@
                                     <FontIcon iconLiteral="fas-home" iconSize="20" text="" />
                                 </graphic>
                         </Button>
-                        <Button fx:id="btn_cadastra" mnemonicParsing="false" onMouseClicked="#cadastraAluno" prefHeight="44.0" prefWidth="236.0" styleClass="nav_btn" stylesheets="@../styles/academia.css" text=" Alunos" textFill="#220101">
+                        <Button fx:id="btn_cadastra" mnemonicParsing="false"  prefHeight="44.0" prefWidth="236.0" styleClass="nav_btn" stylesheets="@../styles/academia.css" text=" Alunos" textFill="#220101">
                             <font>
                                 <Font name="Microsoft Sans Serif" size="20.0" />
                             </font>

@@ -24,6 +24,7 @@ import com.fisico.fisico3.model.Modalidade;
 import com.fisico.fisico3.model.VerificaLogin;
 import com.fisico.fisico3.sqlite.ConexaoSQLiteJDBC;
 import com.fisico.fisico3.sqlite.Create;
+import com.fisico.fisico3.util.Tela;
 import javafx.scene.input.MouseEvent;
 import java.io.IOException;
 import java.sql.SQLException;
@@ -81,32 +82,22 @@ public class FXMLTelaLoginController implements Initializable {
 
     public void telaClose() {
         TelaLogin.getStage().close();
+        Academia.fecharJanelaPorTitulo(Tela.CADASTRA_USER);
 
-    }
-
-    private void abriTela() throws Exception {
-        Academia a = new Academia();
-        a.start(new Stage());
     }
 
     public void verificaLogin() throws Exception {
 
-        if (userName.getText().isEmpty() == false && passWord.getText().isEmpty() == false) {
+        if (userName.getText().trim().isEmpty() == false && passWord.getText().trim().isEmpty() == false) {
             boolean v = this.verifica.verificarLogin(userName.getText(), passWord.getText());
             if (v) {
                 labelErroMenssage.setText("Login bem-sucedido!");
                 labelErroMenssage.setTextFill(Color.GREEN);
-                Academia a = new Academia();
-                this.telaClose();
-                try {
 
-                    a.start(new Stage());
-                } catch (Exception ex) {
-                    labelErroMenssage.setText("catch");
-                    alerta.showAlertBox("erro", ex.getMessage());
-
-                    Logger.getLogger(FXMLTelaLoginController.class.getName()).log(Level.SEVERE, null, ex);
+                if (Academia.trocarTela(Tela.HOME) == null) {
+                    labelErroMenssage.setText("erro ao abri app");
                 }
+
             } else {
                 labelErroMenssage.setText("Credenciais inválidas. Tente novamente.");
 
@@ -127,8 +118,6 @@ public class FXMLTelaLoginController implements Initializable {
             Logger.getLogger(FXMLTelaLoginController.class.getName()).log(Level.SEVERE, null, ex);
         }
 
-        passWord.setText("admin");
-        userName.setText("admin");
         btn_login.setOnMouseClicked((MouseEvent e) -> {
 
             try {
@@ -146,8 +135,13 @@ public class FXMLTelaLoginController implements Initializable {
             }
 
         });
-
-      
+        forgiotPass.setOnMouseClicked((MouseEvent e) -> {
+            if (userName.getText().trim().isEmpty() == false && passWord.getText().trim().isEmpty() == false) {
+                if (userName.getText().trim().equalsIgnoreCase("admin") && passWord.getText().trim().equalsIgnoreCase("admin")) {
+                    Academia.abrirJanela(Tela.CADASTRA_USER);
+                }
+            }   
+        });
 
     }
 

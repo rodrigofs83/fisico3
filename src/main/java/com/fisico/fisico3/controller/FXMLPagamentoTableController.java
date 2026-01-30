@@ -28,6 +28,8 @@ import com.fisico.fisico3.PagamentoTable;
 import com.fisico.fisico3.dao.MatriculaDAO;
 import com.fisico.fisico3.model.Matricula;
 import com.fisico.fisico3.model.Pagamento;
+import com.fisico.fisico3.util.Tela;
+import javafx.scene.control.TextField;
 import javafx.scene.input.MouseEvent;
 import javafx.stage.Stage;
 
@@ -41,6 +43,8 @@ public class FXMLPagamentoTableController implements Initializable {
     /**
      * Initializes the controller class.
      */
+    @FXML
+    private TextField textFieldPesq;
     @FXML
     private Button btn_Closer;
 
@@ -80,10 +84,7 @@ public class FXMLPagamentoTableController implements Initializable {
     }
 
     public void telaClose() {
-        if (PagamentoTable.getStage() != null) {
-            PagamentoTable.getStage().close();
-        }
-
+        Academia.trocarTela(Tela.HOME);
     }
 
     @Override
@@ -148,19 +149,9 @@ public class FXMLPagamentoTableController implements Initializable {
         } catch (SQLException ex) {
             Logger.getLogger(FXMLPagamentoTableController.class.getName()).log(Level.SEVERE, null, ex);
         }
-        
+
         btn_home.setOnMouseClicked((MouseEvent e) -> {
-           if(Academia.getStage().isShowing()){
-               this.telaClose();
-               Academia.getStage().toFront();
-           }else{
-               Academia academia = new Academia();
-               try {
-                   academia.start(new Stage());
-               } catch (Exception ex) {
-                   Logger.getLogger(FXMLPagamentoTableController.class.getName()).log(Level.SEVERE, null, ex);
-               }
-           }
+            Academia.trocarTela(Tela.HOME);
         });
     }
 

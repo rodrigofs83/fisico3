@@ -1,3 +1,4 @@
+com\fisico\fisico3\dao\UserDao.class
 com\fisico\fisico3\erro\Alerta.class
 com\fisico\fisico3\PagamentoTable.class
 com\fisico\fisico3\model\FormaPag.class
@@ -7,6 +8,7 @@ com\fisico\fisico3\util\Formata.class
 com\fisico\fisico3\interfaces\GenericRepository.class
 com\fisico\fisico3\dao\AlunoDAO.class
 com\fisico\fisico3\controller\FXMLMatriculaController.class
+com\fisico\fisico3\model\User.class
 com\fisico\fisico3\controller\FXMLAlunoFormController.class
 com\fisico\fisico3\dao\MatriculaDAO.class
 com\fisico\fisico3\model\Matricula.class
@@ -16,9 +18,11 @@ com\fisico\fisico3\Academia.class
 com\fisico\fisico3\controller\FXMLMatriculaTableController$3.class
 com\fisico\fisico3\erro\ApagaMsgError.class
 com\fisico\fisico3\dao\PagamentoDAO.class
+com\fisico\fisico3\util\Tela.class
 com\fisico\fisico3\controller\FXMLAlunoTableController$1.class
 com\fisico\fisico3\model\VerificaLogin.class
 com\fisico\fisico3\TelaLogin.class
+com\fisico\fisico3\controller\FXMLUserController.class
 com\fisico\fisico3\sqlite\Create.class
 com\fisico\fisico3\controller\FXMLPagamentoTableController.class
 com\fisico\fisico3\controller\FXMLPagamentoTableController$1.class

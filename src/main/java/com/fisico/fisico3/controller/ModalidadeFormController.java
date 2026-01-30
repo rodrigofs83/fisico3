@@ -4,6 +4,7 @@
  */
 package com.fisico.fisico3.controller;
 
+import com.fisico.fisico3.Academia;
 import com.fisico.fisico3.erro.Alerta;
 import com.fisico.fisico3.ModalidadeForm;
 import com.fisico.fisico3.dao.ModalidadeDAO;
@@ -13,6 +14,7 @@ import com.fisico.fisico3.ModalidadeForm;
 import com.fisico.fisico3.ModalidadeForm;
 import com.fisico.fisico3.erro.ApagaMsgError;
 import com.fisico.fisico3.model.Modalidade;
+import com.fisico.fisico3.util.Tela;
 import java.net.URL;
 import java.sql.Connection;
 import java.sql.SQLException;
@@ -106,10 +108,7 @@ public class ModalidadeFormController implements Initializable {
     }
 
     public void telaClose() {
-        if (ModalidadeForm.getStage() != null) {
-            ModalidadeForm.getStage().close();
-        }
-
+       Academia.fecharJanelaPorTitulo(Tela.MODALIDADE);
     }
 
     private boolean verificaCamposVazios(String nome, String valor) {

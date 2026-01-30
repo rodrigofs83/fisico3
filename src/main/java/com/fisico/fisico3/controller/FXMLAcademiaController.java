@@ -33,6 +33,7 @@ import javafx.stage.Stage;
 import com.fisico.fisico3.model.Aluno;
 import com.fisico.fisico3.model.Matricula;
 import com.fisico.fisico3.util.DateSystem;
+import com.fisico.fisico3.util.Tela;
 
 /**
  *
@@ -117,25 +118,21 @@ public class FXMLAcademiaController implements Initializable, Observer {
     }
 
     public void telaClose() {
-        Academia.getStage().close();
+        Academia.fecharJanelaPorTitulo(Tela.MODALIDADE);
+        Academia.trocarTela(Tela.LOGIN);
     }
 
     @FXML
     void home(ActionEvent event) throws Exception {
         if (Academia.getStage() != null) {
-            if (curretStage != null) {
-                curretStage.toFront();
-                curretStage.close();
-            }
-            Academia.getStage().close();
-            Academia a = new Academia();
-            a.start(new Stage());
-        } else {
-            Academia a = new Academia();
-            a.start(new Stage());
+            Academia.fecharJanelaPorTitulo(Tela.MODALIDADE);
+            Academia.trocarTela(Tela.HOME);
+
         }
 
     }
+
+   
 
     @Override
     public void update(Observable o, Object arg) {
@@ -157,34 +154,6 @@ public class FXMLAcademiaController implements Initializable, Observer {
 
     private void registerObserver(FXMLAlunoTableController instance) {
         instance.addObserver(this);
-    }
-
-    @FXML
-    void cadastraAluno() throws Exception {
-        if (curretStage != null) {
-            if (curretStage.getTitle().equals("Alunos") && curretStage.isShowing()) {
-                curretStage.toFront();
-            } else {
-                curretStage.toFront();
-                curretStage.close();
-                curretStage = null;
-                AlunoTable alunoTable = new AlunoTable();
-                alunoTable.start(new Stage());
-                curretStage = AlunoTable.getStage();
-            }
-        } else {
-            AlunoTable alunoTable = new AlunoTable();
-            alunoTable.start(new Stage());
-            curretStage = AlunoTable.getStage();
-            FXMLAlunoTableController alunoTableController = FXMLAlunoTableController.getInstance();
-            if (alunoTableController != null) {
-                this.registerObserver(alunoTableController);
-
-            } else {
-                System.err.println("Instância de FXMLAlunoFormController é nula.");
-            }
-        }
-
     }
 
     private ObservableList<Aluno> listAlunos = FXCollections.observableArrayList();
@@ -335,98 +304,17 @@ public class FXMLAcademiaController implements Initializable, Observer {
         this.atualizarTotalMatriculaVencendas();
         this.atualizarValorTotalMatriculaVencedas();
         btn_cadastra.setOnMouseClicked((MouseEvent e) -> {
-            try {
-                this.cadastraAluno();
-
-            } catch (Exception ex) {
-
-                // Optional: Display a more informative alert box
-                alerta.showAlertBox("Erro ao cadastrar aluno", "" + ex);
-            }
+            Academia.trocarTela(Tela.ALUNOS);
         });
         btnModalidade.setOnMouseClicked((MouseEvent e) -> {
-            try {
-                if (curretStage != null) {
-                    if (curretStage.getTitle().equals("Modalidades") && curretStage.isShowing()) {
-                        curretStage.toFront();
-                        System.out.println("modalidades");
-                    } else {
-                        curretStage.toFront();
-                        curretStage.close();
-                        curretStage = null;
-                        ModalidadeForm modalidadeForm = new ModalidadeForm();
-                        modalidadeForm.start(new Stage());
-                        curretStage = ModalidadeForm.getStage();
-                    }
-                } else {
-                    ModalidadeForm modalidadeForm = new ModalidadeForm();
-                    modalidadeForm.start(new Stage());
-                    curretStage = ModalidadeForm.getStage();
-                }
-
-            } catch (Exception ex) {
-                java.util.logging.Logger.getLogger(FXMLAcademiaController.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
-            }
-
+           Academia.abrirJanela(Tela.MODALIDADE);
         });
 
         btnMatriculas.setOnMouseClicked((MouseEvent e) -> {
-            try {
-                if (curretStage != null) {
-                    if (curretStage.getTitle().equals("Matriculas") && curretStage.isShowing()) {
-                        curretStage.toFront();
-                    } else {
-                        curretStage.toFront();
-                        curretStage.close();
-                        curretStage = null;
-                        MatriculaTable matriculaTable = new MatriculaTable();
-                        matriculaTable.start(new Stage());
-                        curretStage = MatriculaTable.getStage();
-                        FXMLMatriculaTableController matriculaTableController = FXMLMatriculaTableController.getInstance();
-                        matriculaTableController.addObserver(this); // ✅ "this" = FXMLAcademiaController
-
-                    }
-                } else {
-                    // curretStage.close();
-                    MatriculaTable matriculaTable = new MatriculaTable();
-                    curretStage = new Stage();
-                    matriculaTable.start(curretStage);
-                    FXMLMatriculaTableController matriculaTableController = FXMLMatriculaTableController.getInstance();
-                    matriculaTableController.addObserver(this); // ✅ "this" = FXMLAcademiaController
-
-                }
-            } catch (IOException ex) {
-                java.util.logging.Logger.getLogger(FXMLAcademiaController.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
-            }
+           Academia.trocarTela(Tela.MATRICULAS);
         });
         btnPagamentos.setOnMouseClicked((MouseEvent e) -> {
-            try {
-                if (curretStage != null) {
-                    if (curretStage.getTitle().equals("PagamentoTable") && curretStage.isShowing()) {
-                        curretStage.toFront();
-                    } else {
-                        curretStage.toFront();
-                        curretStage.close();
-                        curretStage = null;
-                        PagamentoTable pagamentoTable = new PagamentoTable();
-                        try {
-                            pagamentoTable.start(new Stage());
-                        } catch (Exception ex) {
-                            Logger.getLogger(FXMLAcademiaController.class.getName()).log(Level.SEVERE, null, ex);
-                        }
-                        curretStage = pagamentoTable.getStage();
-
-                    }
-                } else {
-                    // curretStage.close();
-                    PagamentoTable pagamentoTable = new PagamentoTable();
-                    pagamentoTable.start(new Stage());
-                    curretStage = pagamentoTable.getStage();
-
-                }
-            } catch (Exception ex) {
-                Logger.getLogger(FXMLAcademiaController.class.getName()).log(Level.SEVERE, null, ex);
-            }
+           Academia.trocarTela(Tela.PAGAMENTOS);
         });
 
     }

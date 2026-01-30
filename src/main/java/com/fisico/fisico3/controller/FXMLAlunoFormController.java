@@ -8,6 +8,7 @@ import com.fisico.fisico3.AlunoForm;
 import com.fisico.fisico3.model.Aluno;
 import static com.fisico.fisico3.model.Aluno.verificaDuplicidadesCpf;
 import static com.fisico.fisico3.model.Aluno.verificaDuplicidadesFone;
+import com.fisico.fisico3.util.DateSystem;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileInputStream;
@@ -492,7 +493,9 @@ public class FXMLAlunoFormController extends Observable implements Initializable
 
     @Override
     public void initialize(URL url, ResourceBundle rb) {
-
+        LocalDate dataAtual = DateSystem.getDateSystem();
+         textFieldDataNasc.setValue(dataAtual);
+         System.out.println(textFieldDataNasc.getValue());
         //choiceBoxDDD.setValue(ddd[51]);
         maskTelefone(textFieldFone);
         maskCpf(textFieldCpf);

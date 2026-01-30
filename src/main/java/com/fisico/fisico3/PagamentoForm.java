@@ -29,7 +29,7 @@ public class PagamentoForm  extends Application {
     @Override
     public void start(Stage stage) throws Exception {
         FontAwesomeSolid.values();
-        FXMLLoader loader = new FXMLLoader(getClass().getResource("/main/resources/view/FXMLPagamentoForm.fxml"));
+        FXMLLoader loader = new FXMLLoader(getClass().getResource("/view/FXMLPagamentoForm.fxml"));
         Parent root = loader.load();
         Scene scene = new Scene(root);//coloca o FXML em uma sena 
         stage.setScene(scene);//coloca a cena em uma janela 

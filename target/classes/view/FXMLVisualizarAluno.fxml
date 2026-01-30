@@ -66,7 +66,7 @@
                               <Font size="18.0" />
                            </font>
                         </Label>
-                        <Label text="Data de Nasc:" GridPane.rowIndex="4">
+                        <Label text="Data do cadastro" GridPane.rowIndex="4">
                            <font>
                               <Font size="18.0" />
                            </font>

@@ -41,6 +41,7 @@ import javafx.stage.Stage;
 import com.fisico.fisico3.Academia;
 import com.fisico.fisico3.VisualizarAluno;
 import com.fisico.fisico3.dao.AlunoDAO;
+import com.fisico.fisico3.util.Tela;
 import javafx.scene.control.TextField;
 
 /**
@@ -114,15 +115,16 @@ public class FXMLAlunoTableController extends Observable implements Initializabl
     }
 
     public void telaClose() {
-        if (AlunoTable.getStage() != null) {
-            AlunoTable.getStage().close();
-        }
+      Academia.fecharJanelaPorTitulo(Tela.EDITA_ALUNO);
+        Academia.fecharJanelaPorTitulo(Tela.ALUNO);
+        Academia.fecharJanelaPorTitulo(Tela.MATRICULAR);
+        Academia.trocarTela(Tela.HOME);
 
     }
 
     @FXML
     void home(ActionEvent event) {
-
+        
     }
 
     public Aluno selectAluno(Aluno aluno) {
@@ -199,57 +201,31 @@ public class FXMLAlunoTableController extends Observable implements Initializabl
     }
 
     private void abrirFormularioEdicao(Aluno aluno, boolean edicao) {
-        try {
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/view/FXMLAlunoForm.fxml"));
-            Parent root = loader.load();
-            FXMLAlunoFormController controller = loader.getController();
-            controller.preencherCampos(aluno);
-            curretStage = new Stage();
-            curretStage.setScene(new Scene(root));
-            curretStage.setTitle("editar");
-            curretStage.showAndWait();
-            curretStage = null;
-        } catch (IOException ex) {
-            Logger.getLogger(FXMLAlunoTableController.class.getName()).log(Level.SEVERE, null, ex);
+        if (edicao == true) {
+            FXMLAlunoFormController alunoFormController = Academia.abrirJanela(Tela.EDITA_ALUNO);
+            if (alunoFormController != null) {
+                // ESSA LINHA É A CHAVE: Diz ao formulário para avisar ESTA tabela quando salvar
+                alunoFormController.addObserver(this);
+                alunoFormController.preencherCampos(aluno);
+            }
         }
 
     }
 
     private void abrirFormularioMatricula(Aluno aluno) {
-
-        try {
-
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/view/FXMLMatricula.fxml"));
-            Parent root = loader.load();
-            FXMLMatriculaController controller = loader.getController();
-            controller.addObserver(FXMLAcademiaController.getInstance());
-            controller.preencherLabelAluno(aluno);
-            curretStage = new Stage();
-            curretStage.setScene(new Scene(root));
-            curretStage.setTitle("matricular");
-            curretStage.showAndWait();
-            curretStage = null;
-
-        } catch (IOException ex) {
-            Logger.getLogger(FXMLMatriculaController.class.getName()).log(Level.SEVERE, null, ex);
-
+        FXMLMatriculaController matriculaController = Academia.abrirJanela(Tela.MATRICULAR);
+        if (matriculaController != null) {
+            // ESSA LINHA É A CHAVE: Diz ao formulário para avisar ESTA tabela quando salvar
+            matriculaController.addObserver(this);
+            matriculaController.preencherLabelAluno(aluno);
         }
-
     }
 
     private void abrirVisualizAluno(Aluno aluno) {
-        try {
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/view/FXMLVisualizarAluno.fxml"));
-            Parent root = loader.load();
-            FXMLVisualizarAlunoController controller = loader.getController();
-            controller.preencherLabelAluno(aluno);
-            curretStage = new Stage();
-            curretStage.setScene(new Scene(root));
-            curretStage.setTitle("DaDos Aluno");
-            curretStage.showAndWait();
-            curretStage = null;
-        } catch (IOException ex) {
-            Logger.getLogger(FXMLAlunoTableController.class.getName()).log(Level.SEVERE, null, ex);
+        FXMLVisualizarAlunoController visualizaAlunoController = Academia.abrirJanela(Tela.VISUALIZA);
+        if (visualizaAlunoController != null) {
+            // ESSA LINHA É A CHAVE: Diz ao formulário para avisar ESTA tabela quando salvar
+            visualizaAlunoController.preencherLabelAluno(aluno);
         }
 
     }
@@ -327,89 +303,61 @@ public class FXMLAlunoTableController extends Observable implements Initializabl
         // Adicionar um ouvinte de evento para capturar a seleção do usuário na tabela
         tvAluno.getSelectionModel().selectedItemProperty().addListener((obs, oldSelection, newSelection) -> selectAluno(newSelection));
         btn_editarAluno.setOnMouseClicked((MouseEvent e) -> {
+            // (Usando o método de busca que criamos anteriormente)
+
             Aluno alunoSelecionado = tvAluno.getSelectionModel().getSelectedItem();
             if (alunoSelecionado != null) {
-                if (curretStage != null) {
-                    if (curretStage.getTitle().equals("editar")) {
-                        curretStage.toFront();
-                    } else {
-                        String title = "Janela";
-                        String headerText = "janela " + curretStage.getTitle() + " esta abreta ";
-                        String contentText = "Para continua aperte ok para fechala  ";
-                        if (Alerta.confirmationAlert(title, headerText, contentText)) {
-                            curretStage.toFront();
-                            curretStage.close();
-                        }
-                    }
-                } else {
-                    System.out.println("a janela esta null ou fechada ");
-                    try {
-                        this.abrirFormularioEdicao(alunoSelecionado, true);
-                        this.atualizarTable();
-                    } catch (Exception ex) {
-                        Logger.getLogger(FXMLAlunoTableController.class.getName()).log(Level.SEVERE, null, ex);
-                    }
-                }
+                this.abrirFormularioEdicao(alunoSelecionado, true);
+                Academia.fecharJanelaPorTitulo(Tela.MATRICULAR);
+                Academia.fecharJanelaPorTitulo(Tela.ALUNO);
+                Academia.fecharJanelaPorTitulo(Tela.VISUALIZA);
+                this.atualizarTable();
             } else {
                 msgError.setText("selecione um aluno na tabela para edição");
                 apagaMsg.apagaMsg(msgError);
             }
         });
-        btn_excluirAluno.setOnMouseClicked((MouseEvent e) -> {
-            if (curretStage != null && curretStage.isShowing()) {
-                String title = "telas ";
-                String headerText = "telas abretas  ";
-                String contentText = "Tela" + curretStage.getTitle() + "esta abreta sera fechada.";
-                if (Alerta.confirmationAlert(title, headerText, contentText)) {
-                    curretStage.close(); // Traz a janela para frente
-
-                }
-            } else {
-                Aluno alunoSelecionado = tvAluno.getSelectionModel().getSelectedItem();
-                if (alunoSelecionado != null) {
-                    String title = "Confirmação de Exclusão";
-                    String headerText = "Deseja realmente excluir o aluno " + alunoSelecionado.getNome() + "?";
-                    String contentText = "Esta ação é irreversível.";
-                    if (Alerta.confirmationAlert(title, headerText, contentText)) {
-                        try {
-                            if (this.removerAction(alunoSelecionado)) {
-                                System.out.println("AlunoTableController remover com sucesso");
-                                // Atualiza a tabela
-                                alunosList.remove(alunoSelecionado);
-                                tvAluno.refresh();
-                            } else {
-                                // User clicked "Cancelar" or closed the alert
-                                System.out.println(" AlunoTableController Exclusão cancelada.");
+        btn_excluirAluno.setOnMouseClicked(
+                (MouseEvent e) -> {
+                    Academia.fecharJanelaPorTitulo(Tela.EDITA_ALUNO);
+                    Academia.fecharJanelaPorTitulo(Tela.ALUNO);
+                    Academia.fecharJanelaPorTitulo(Tela.VISUALIZA);
+                    Academia.fecharJanelaPorTitulo(Tela.MATRICULAR);
+                    Aluno alunoSelecionado = tvAluno.getSelectionModel().getSelectedItem();
+                    if (alunoSelecionado != null) {
+                        String title = "Confirmação de Exclusão";
+                        String headerText = "Deseja realmente excluir o aluno " + alunoSelecionado.getNome() + "?";
+                        String contentText = "Esta ação é irreversível.";
+                        if (Alerta.confirmationAlert(title, headerText, contentText)) {
+                            try {
+                                if (this.removerAction(alunoSelecionado)) {
+                                    System.out.println("AlunoTableController remover com sucesso");
+                                    // Atualiza a tabela
+                                    alunosList.remove(alunoSelecionado);
+                                    tvAluno.refresh();
+                                } else {
+                                    // User clicked "Cancelar" or closed the alert
+                                    System.out.println(" AlunoTableController Exclusão cancelada.");
+                                }
+                            } catch (SQLException ex) {
+                                Logger.getLogger(FXMLAlunoTableController.class.getName()).log(Level.SEVERE, null, ex);
                             }
-                        } catch (SQLException ex) {
-                            Logger.getLogger(FXMLAlunoTableController.class.getName()).log(Level.SEVERE, null, ex);
+
                         }
-
+                    } else {
+                        System.out.println(" AlunoTableController Nenhum aluno selecionado.");
+                        msgError.setText("selecione um aluno na tabela para exclusão");
+                        apagaMsg.apagaMsg(msgError);
                     }
-                } else {
-                    System.out.println(" AlunoTableController Nenhum aluno selecionado.");
-                    msgError.setText("selecione um aluno na tabela para exclusão");
-                    apagaMsg.apagaMsg(msgError);
-                }
-            }
-        });
-        btn_cadastra.setOnMouseClicked((MouseEvent e) -> {
-            if (AlunoForm.isStageOpen()) {
 
-                if (AlunoForm.getStage().getTitle().equals("cadastrar")) {
-                    AlunoForm.getStage().toFront();
-                } else {
-                    AlunoForm.getStage().toFront();
-                    AlunoForm.getStage().close();
                 }
-            } else {
-                AlunoForm a = new AlunoForm();
-                try {
-                    // Check if the AlunoForm window is open
-                    Stage stage = new Stage();
-                    stage.setTitle("cadastrar");
-                    a.start(stage);
-                    FXMLAlunoFormController formController = FXMLAlunoFormController.getInstance();
+        );
+        btn_cadastra.setOnMouseClicked(
+                (MouseEvent e) -> {
+                    FXMLAlunoFormController formController = Academia.abrirJanela(Tela.ALUNO);
+                    Academia.fecharJanelaPorTitulo(Tela.EDITA_ALUNO);
+                    Academia.fecharJanelaPorTitulo(Tela.VISUALIZA);
+                    Academia.fecharJanelaPorTitulo(Tela.MATRICULAR);
                     if (formController != null) {
                         formController.addObserver(this);
                         formController.addObserver(FXMLAcademiaController.getInstance());
@@ -417,106 +365,79 @@ public class FXMLAlunoTableController extends Observable implements Initializabl
                     } else {
                         System.err.println("Instância de FXMLAlunoFormController é nula.");
                     }
-                } catch (Exception ex) {
-                    Logger.getLogger(FXMLAlunoTableController.class.getName()).log(Level.SEVERE, null, ex);
+
                 }
-            }
-        });
-        btn_home.setOnMouseClicked((MouseEvent e) -> {
-            if (Academia.getStage().isShowing()) {
-                this.telaClose();
-                Academia.getStage().toFront();
-            } else {
-                Academia academia = new Academia();
-                try {
-                    academia.start(new Stage());
-                } catch (Exception ex) {
-                    Logger.getLogger(FXMLAlunoTableController.class.getName()).log(Level.SEVERE, null, ex);
+        );
+        btn_home.setOnMouseClicked(
+                (MouseEvent e) -> {
+                    Academia.fecharJanelaPorTitulo(Tela.EDITA_ALUNO);
+                    Academia.fecharJanelaPorTitulo(Tela.ALUNO);
+                    Academia.fecharJanelaPorTitulo(Tela.MATRICULAR);
+                    Academia.trocarTela(Tela.HOME);
                 }
-            }
-        });
-        btn_visualizarAluno1.setOnMouseClicked((MouseEvent e) -> {
-            Aluno alunoSelecionado = tvAluno.getSelectionModel().getSelectedItem();
-            if (alunoSelecionado != null) {
-                if (curretStage != null) {
-                    if (curretStage.getTitle().equals("Vizualizar")) {
-                        curretStage.toFront();
-                    } else {
-                        String title = "Janela";
-                        String headerText = "janela " + curretStage.getTitle() + " esta abreta ";
-                        String contentText = "Para continua aperte ok para fechala  ";
-                        if (Alerta.confirmationAlert(title, headerText, contentText)) {
-                            curretStage.toFront();
-                            curretStage.close();
-                        }
-                    }
-                } else {
-                    System.out.println("a janela esta null ou fechada ");
-                    try {
+        );
+        btn_visualizarAluno1.setOnMouseClicked(
+                (MouseEvent e) -> {
+                    Academia.fecharJanelaPorTitulo(Tela.EDITA_ALUNO);
+                    Academia.fecharJanelaPorTitulo(Tela.ALUNO);
+
+                    Aluno alunoSelecionado = tvAluno.getSelectionModel().getSelectedItem();
+                    if (alunoSelecionado != null) {
+
                         this.abrirVisualizAluno(alunoSelecionado);
 
-                    } catch (Exception ex) {
-                        Logger.getLogger(FXMLAlunoTableController.class.getName()).log(Level.SEVERE, null, ex);
+                    } else {
+                        msgError.setText("selecione um aluno na tabela para visualizar");
+                        apagaMsg.apagaMsg(msgError);
                     }
                 }
-            } else {
-                msgError.setText("selecione um aluno na tabela para visualizar");
-                apagaMsg.apagaMsg(msgError);
-            }
-        });
-        btnRefresh.setOnMouseClicked((MouseEvent e) -> {
-            this.atualizarTable();
-        });
-        btnMatricular.setOnMouseClicked((MouseEvent e) -> {
-            Aluno alunoSelecionado = tvAluno.getSelectionModel().getSelectedItem();
-
-            if (alunoSelecionado == null) {
-                msgError.setText("Selecione um aluno na tabela para matricular.");
-                apagaMsg.apagaMsg(msgError);
-                return; // Sai da função se nenhum aluno foi selecionado
-            }
-            if (alunoSelecionado.getStatus()) {
-                msgError.setText("O aluno selecionado já está matriculado.");
-                apagaMsg.apagaMsg(msgError);
-                return; // Sai da função se o aluno já está matriculado
-            }
-
-            // Verifica se já existe uma janela de matrícula aberta e trata a ação do usuário
-            if (curretStage != null && curretStage.getTitle().equals("matricular")) {
-                // Se a janela já está aberta, traz ela para frente
-                curretStage.toFront();
-                return; // Sai da função, pois a janela já está aberta
-            }
-
-            // Caso contrário, tenta abrir a janela de matrícula
-            try {
-                this.abrirFormularioMatricula(alunoSelecionado);
-                this.atualizarTable();
-            } catch (Exception ex) {
-                // Exibe uma mensagem de erro mais amigável para o usuário
-                String title = "Janela";
-                String headerText = "janela " + curretStage.getTitle() + " esta abreta ";
-                String contentText = "Para continua aperte ok para fechala  ";
-                Alerta.confirmationAlert(title, headerText, contentText);
-
-            }
-
-        });
-
-        textFieldPesq.textProperty().addListener((observable, oldValue, newValue) -> {
-            new Thread(() -> {
-                try {
-                    List<Aluno> resultados = AlunoDAO.getByAlunoNome(newValue);
-                    // Atualize a lista na thread da UI
-                    Platform.runLater(() -> {
-                        tvAluno.setItems(FXCollections.observableArrayList(resultados));
-                    });
-                } catch (SQLException e) {
-                    // Trate a exceção
-                    e.printStackTrace();
+        );
+        btnRefresh.setOnMouseClicked(
+                (MouseEvent e) -> {
+                    this.atualizarTable();
                 }
-            }).start();
-        });
+        );
+        btnMatricular.setOnMouseClicked(
+                (MouseEvent e) -> {
+                    Academia.fecharJanelaPorTitulo(Tela.EDITA_ALUNO);
+                    Academia.fecharJanelaPorTitulo(Tela.VISUALIZA);
+                    Academia.fecharJanelaPorTitulo(Tela.ALUNO);
+
+                    Aluno alunoSelecionado = tvAluno.getSelectionModel().getSelectedItem();
+
+                    if (alunoSelecionado == null) {
+                        msgError.setText("Selecione um aluno na tabela para matricular.");
+                        apagaMsg.apagaMsg(msgError);
+                        return; // Sai da função se nenhum aluno foi selecionado
+                    }
+                    if (alunoSelecionado.getStatus()) {
+                        msgError.setText("O aluno selecionado já está matriculado.");
+                        apagaMsg.apagaMsg(msgError);
+                        return; // Sai da função se o aluno já está matriculado
+                    }
+
+                    // Caso contrário, tenta abrir a janela de matrícula
+                    this.abrirFormularioMatricula(alunoSelecionado);
+                    this.atualizarTable();
+
+                }
+        );
+
+        textFieldPesq.textProperty()
+                .addListener((observable, oldValue, newValue) -> {
+                    new Thread(() -> {
+                        try {
+                            List<Aluno> resultados = AlunoDAO.getByAlunoNome(newValue);
+                            // Atualize a lista na thread da UI
+                            Platform.runLater(() -> {
+                                tvAluno.setItems(FXCollections.observableArrayList(resultados));
+                            });
+                        } catch (SQLException e) {
+                            // Trate a exceção
+                            e.printStackTrace();
+                        }
+                    }).start();
+                });
 
     }
 

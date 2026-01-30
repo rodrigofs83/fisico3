@@ -4,7 +4,6 @@
  */
 package com.fisico.fisico3.dao;
 
-
 import com.fisico.fisico3.interfaces.GenericRepository;
 import com.fisico.fisico3.model.Modalidade;
 import com.fisico.fisico3.sqlite.ConexaoSQLiteJDBC;
